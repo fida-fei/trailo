@@ -19,7 +19,7 @@ function App() {
       setPage('result')
     } catch (err) {
       console.error(err)
-      setError('Could not build your plan. Please try again.')
+      setError(err.message || 'Could not build your plan. Please try again.')
     } finally {
       setLoading(false)
     }
