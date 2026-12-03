@@ -17,7 +17,28 @@ const STEPS = [
       { value: '2 hours', label: '~2 hrs', icon: '⏱️' },
       { value: '4 hours', label: '~4 hrs', icon: '🌆' },
       { value: 'half day', label: 'Half day', icon: '🌤️' },
-      { value: 'full day', label: 'Full day', icon: '☀️' },
+            { value: 'full day', label: 'Full day', icon: '☀️' },
+    ],
+  },
+  {
+    key: 'startTime',
+    type: 'choice',
+    title: 'When do you start?',
+    options: [
+      { value: 'morning', label: 'Morning', icon: '🌅' },
+      { value: 'afternoon', label: 'Afternoon', icon: '🌞' },
+      { value: 'evening', label: 'Evening', icon: '🌇' },
+    ],
+  },
+  {
+    key: 'transport',
+    type: 'choice',
+    title: 'How are you getting around?',
+    options: [
+      { value: 'walking', label: 'On foot', icon: '🚶' },
+      { value: 'two-wheeler', label: 'Bike / scooter', icon: '🛵' },
+      { value: 'car', label: 'Car / cab', icon: '🚗' },
+      { value: 'public transport', label: 'Bus / auto', icon: '🚌' },
     ],
   },
   {
@@ -80,7 +101,7 @@ function PlannerForm({ onSubmit, onBack }) {
   const handleSubmit = (e) => {
     e.preventDefault() // stop the browser from reloading the page
     if (!canContinue) return
-    if (isLast) onSubmit(formData)
+    if (isLast) onSubmit({ ...formData, place: formData.place.trim() })
     else setStepIndex((i) => i + 1)
   }
 
@@ -99,7 +120,7 @@ function PlannerForm({ onSubmit, onBack }) {
             placeholder={step.placeholder}
             value={value}
             onChange={(e) => updateField(step.key, e.target.value)}
-            className="w-80 px-6 py-4 rounded-2xl text-lg outline-none mb-8 bg-white border-2 border-forest/20 text-ink"
+            className="w-full max-w-sm px-6 py-4 rounded-2xl text-lg mb-8 bg-white border-2 border-forest/20 text-ink focus:border-forest focus:outline-none"
           />
         )}
 
