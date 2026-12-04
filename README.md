@@ -1,16 +1,51 @@
-# React + Vite
+# Trailo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An AI trip planner for people with limited time and energy. Answer a few quick questions (where you are, how much time you have, your energy, your vibe and budget) and Trailo builds a realistic plan with a small number of stops that fit your day.
 
-Currently, two official plugins are available:
+**Live demo:** coming soon
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Why I built it
 
-## React Compiler
+Most trip planners assume you have a full day and lots of energy. Real people have a free evening after work or a single day off in an unfamiliar town. Trailo plans for that: fewer stops, close together, matched to how tired you are.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it works
 
-## Expanding the ESLint configuration
+1. A step-by-step form collects seven inputs: place, free time, start time, transport, energy, vibe and budget.
+2. The React app sends the answers to a serverless API function.
+3. The function builds a prompt, calls the Gemini API, and validates the JSON that comes back.
+4. The app shows the plan as a timeline of stops.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The API key is stored on the server. It is never in the browser code.
+
+## Tech stack
+
+- **Frontend:** React 19, Vite, Tailwind CSS
+- **Backend:** Vercel serverless function (Node.js)
+- **AI:** Google Gemini API (free tier)
+- **Tools:** Git, GitHub, Vercel CLI
+
+## Run it locally
+
+1. Clone the repo and run `npm install`.
+2. Install the Vercel CLI: `npm i -g vercel`.
+3. Get a free Gemini API key from Google AI Studio.
+4. Log in with `vercel login`, then link the project with `vercel dev`.
+5. Store the key: `vercel env add GEMINI_API_KEY development`.
+6. Start the app with `vercel dev` and open `http://localhost:3000`.
+
+## Known limitations
+
+- The AI can suggest places that do not exist or are closed. Places are not yet checked against real map data.
+- The free Gemini tier has strict rate limits, so heavy use may show a "try again" message.
+
+## Roadmap
+
+- [ ] Verify places against real map data
+- [ ] Show stops on a map
+- [ ] Add a food preference question
+- [ ] Save and share plans
+- [ ] Deploy publicly
+
+## Author
+
+Fathima Fida C: [GitHub](https://github.com/fida-fei)
