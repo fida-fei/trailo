@@ -2,7 +2,7 @@
 
 An AI trip planner for people with limited time and energy. Answer a few quick questions (where you are, how much time you have, your energy, your vibe and budget) and Trailo builds a realistic plan with a small number of stops that fit your day.
 
-**Live demo:** coming soon
+**Live demo:** https://trailo-three.vercel.app
 
 ## Why I built it
 
