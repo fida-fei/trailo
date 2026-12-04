@@ -6,10 +6,14 @@ export async function generatePlan(request) {
     body: JSON.stringify(request),
   })
 
-  const data = await response.json()
+  // The reply might not be JSON (for example from the firewall), so don't crash on it.
+  const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.error || 'Something went wrong')
+    if (response.status === 429) {
+      throw new Error('You have reached the limit for now. Please wait a few minutes and try again.')
+    }
+    throw new Error(typeof data.error === 'string' ? data.error : 'Something went wrong. Please try again.')
   }
 
   return data
