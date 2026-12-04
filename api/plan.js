@@ -15,15 +15,36 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server is missing the API key' })
   }
 
-  const { place, hours, startTime, transport, energy, vibe, budget } =
-    req.body || {}
+      let body
+  try {
+    body = req.body || {}
+  } catch {
+    return res.status(400).json({ error: 'Invalid request' })
+  }
 
-  if (!place || !hours || !startTime || !transport || !energy || !vibe || !budget) {
-    return res.status(400).json({ error: 'Please answer all questions' })
+  // Only these exact answers are allowed for the choice questions.
+  const ALLOWED = {
+    hours: ['2 hours', '4 hours', 'half day', 'full day'],
+    startTime: ['morning', 'afternoon', 'evening'],
+    transport: ['walking', 'two-wheeler', 'car', 'public transport'],
+    energy: ['low', 'medium', 'high'],
+    vibe: ['nature', 'food', 'culture', 'adventure', 'relaxed', 'nightlife'],
+    budget: ['budget', 'mid-range', 'luxury'],
   }
-  if (String(place).length > 80) {
-    return res.status(400).json({ error: 'Place name is too long' })
+
+  for (const [field, options] of Object.entries(ALLOWED)) {
+    if (!options.includes(body[field])) {
+      return res.status(400).json({ error: 'Please answer all questions' })
+    }
   }
+
+  // The place is free text, so it gets stricter checks.
+  const place = String(body.place || '').trim()
+  if (place.length < 2 || place.length > 80 || !/^[\p{L}\p{N}\s,.'-]+$/u.test(place)) {
+    return res.status(400).json({ error: 'Please enter a valid place name' })
+  }
+
+  const { hours, startTime, transport, energy, vibe, budget } = body
 
   const prompt = `You are a local trip planner. Build ONE realistic plan.
 
