@@ -4,6 +4,12 @@ An AI trip planner for people with limited time and energy. Answer a few quick q
 
 **Live demo:** https://trailo-three.vercel.app
 
+## Screenshots
+
+| Pick your vibes | Your one-day plan |
+|---|---|
+| ![Vibe selection step](docs/screenshot-form.png) | ![Generated one-day plan](docs/screenshot-result.png) |
+
 ## Why I built it
 
 Most trip planners assume you have a full day and lots of energy. Real people have a free evening after work or a single day off in an unfamiliar town. Trailo plans for that: fewer stops, close together, matched to how tired you are.
