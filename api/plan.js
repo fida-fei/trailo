@@ -71,20 +71,29 @@ Rules:
 Reply with ONLY this JSON and nothing else:
 {"title": "string", "summary": "string", "stops": [{"time": "string", "name": "string", "duration": "string", "why": "string"}]}`
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
-      }),
-    }
-  )
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
+  const options = {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
+    }),
+  }
+
+  // Google sometimes says "busy" (503). Try up to 3 times, waiting a little between tries.
+  let response
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    response = await fetch(url, options)
+    if (response.status !== 503) break
+    if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 1500))
+  }
 
   if (response.status === 429) {
     return res.status(429).json({ error: 'Too many requests right now. Try again in a minute.' })
+  }
+    if (response.status === 503) {
+    return res.status(503).json({ error: 'The AI is very busy right now. Please try again in a minute.' })
   }
   if (!response.ok) {
     console.error('Gemini error:', response.status, await response.text())
