@@ -17,7 +17,7 @@ const STEPS = [
       { value: '2 hours', label: '~2 hrs', icon: '⏱️' },
       { value: '4 hours', label: '~4 hrs', icon: '🌆' },
       { value: 'half day', label: 'Half day', icon: '🌤️' },
-            { value: 'full day', label: 'Full day', icon: '☀️' },
+      { value: 'full day', label: 'Full day', icon: '☀️' },
     ],
   },
   {
@@ -53,8 +53,10 @@ const STEPS = [
   },
   {
     key: 'vibe',
-    type: 'choice',
+    type: 'multi',
+    max: 3,
     title: "What's your vibe?",
+    subtitle: 'Pick up to 3',
     options: [
       { value: 'nature', label: 'Nature', icon: '🌿' },
       { value: 'food', label: 'Foodie', icon: '🍜' },
@@ -76,8 +78,11 @@ const STEPS = [
   },
 ]
 
-// Build the empty form from STEPS: { place: '', hours: '', ... }
-const initialData = Object.fromEntries(STEPS.map((s) => [s.key, '']))
+// Build the empty form from STEPS: { place: '', vibe: [], ... }
+// 'multi' steps start as an empty list, all others as an empty string.
+const initialData = Object.fromEntries(
+  STEPS.map((s) => [s.key, s.type === 'multi' ? [] : ''])
+)
 
 function PlannerForm({ onSubmit, onBack }) {
   const [stepIndex, setStepIndex] = useState(0)
@@ -87,10 +92,23 @@ function PlannerForm({ onSubmit, onBack }) {
   const isFirst = stepIndex === 0
   const isLast = stepIndex === STEPS.length - 1
   const value = formData[step.key]
-  const canContinue = value.trim() !== ''
+  const canContinue =
+    step.type === 'multi' ? value.length > 0 : value.trim() !== ''
 
   const updateField = (key, newValue) => {
     setFormData((prev) => ({ ...prev, [key]: newValue }))
+  }
+
+  // Add or remove one option from a 'multi' step, respecting its max.
+  const toggleOption = (key, optValue, max) => {
+    setFormData((prev) => {
+      const current = prev[key]
+      if (current.includes(optValue)) {
+        return { ...prev, [key]: current.filter((v) => v !== optValue) }
+      }
+      if (current.length >= max) return prev
+      return { ...prev, [key]: [...current, optValue] }
+    })
   }
 
   const handleBack = () => {
@@ -142,6 +160,31 @@ function PlannerForm({ onSubmit, onBack }) {
               )
             })}
           </div>
+        )}
+
+        {step.type === 'multi' && (
+          <>
+            <p className="-mt-4 mb-6 text-ink/60">{step.subtitle}</p>
+            <div className="flex flex-wrap gap-4 justify-center mb-8 max-w-md mx-auto">
+              {step.options.map((opt) => {
+                const selected = value.includes(opt.value)
+                const locked = !selected && value.length >= step.max
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={locked}
+                    onClick={() => toggleOption(step.key, opt.value, step.max)}
+                    className={`px-6 py-3 rounded-2xl text-lg font-semibold border-2 border-forest/20 transition-all duration-300 hover:scale-105 disabled:opacity-40 disabled:hover:scale-100 ${
+                      selected ? 'bg-forest text-white' : 'bg-white text-ink'
+                    }`}
+                  >
+                    {opt.icon} {opt.label}
+                  </button>
+                )
+              })}
+            </div>
+          </>
         )}
 
         <div className="flex gap-4 justify-center">
